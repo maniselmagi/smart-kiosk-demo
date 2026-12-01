@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { ZoomIn, ZoomOut, RefreshCw, Rotate3d, Loader2 } from 'lucide-react';
+import { ZoomIn, ZoomOut, RefreshCw, Loader2 } from 'lucide-react';
 import { getModelCandidateUrls } from '../../utils/foodModels3D';
 
 interface FoodModelViewer3DProps {
@@ -32,8 +32,6 @@ export const FoodModelViewer3D: React.FC<FoodModelViewer3DProps> = ({
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<boolean>(false);
   const [isZoomed, setIsZoomed] = useState<boolean>(false);
-  const [hasInteracted, setHasInteracted] = useState<boolean>(false);
-  const [angleDeg, setAngleDeg] = useState<number>(0);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -93,7 +91,6 @@ export const FoodModelViewer3D: React.FC<FoodModelViewer3DProps> = ({
 
     let resumeTimer: number | null = null;
     const onControlStart = () => {
-      setHasInteracted(true);
       controls.autoRotate = false;
       if (resumeTimer) {
         window.clearTimeout(resumeTimer);
@@ -200,16 +197,12 @@ export const FoodModelViewer3D: React.FC<FoodModelViewer3DProps> = ({
 
     loadCandidate(0);
 
-    // 5. Render Loop + Live 0°–360° Azimuth Readout
+    // 5. Render Loop
     let animId = 0;
     const animate = () => {
       if (isDisposed) return;
       animId = requestAnimationFrame(animate);
       controls.update();
-
-      const az = controls.getAzimuthalAngle(); // -PI to +PI
-      const deg = Math.round((((az * 180) / Math.PI) + 360) % 360);
-      setAngleDeg(deg);
 
       renderer.render(scene, camera);
     };
@@ -329,19 +322,6 @@ export const FoodModelViewer3D: React.FC<FoodModelViewer3DProps> = ({
           )}
         </div>
       )}
-
-      {/* Lenskart-Style 360° Interactive Badge */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-        <div className="flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-amber-400/40 text-amber-300 text-[11px] font-bold shadow-lg">
-          <Rotate3d className="w-4 h-4 text-amber-400" />
-          <span>360°</span>
-          <span className="text-slate-500">•</span>
-          <span className="font-mono text-white text-[10px] w-8 text-center">{angleDeg}°</span>
-          {!hasInteracted && (
-            <span className="text-[10px] text-amber-200/80 hidden sm:inline">Drag to rotate 360°</span>
-          )}
-        </div>
-      </div>
     </div>
   );
 };

@@ -12,6 +12,8 @@ interface FoodModelViewer3DProps {
   foodName: string;
   scale?: number;
   cameraDistance?: number;
+  rotationX?: number;
+  rotationZ?: number;
   className?: string;
   showTopBadge?: boolean;
   controlsPosition?: 'bottom' | 'top-right' | 'none';
@@ -21,6 +23,8 @@ export const FoodModelViewer3D: React.FC<FoodModelViewer3DProps> = ({
   modelUrl,
   fallbackImage,
   foodName,
+  rotationX = 0,
+  rotationZ = 0,
   className = '',
   controlsPosition = 'top-right'
 }) => {
@@ -56,7 +60,7 @@ export const FoodModelViewer3D: React.FC<FoodModelViewer3DProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -109,10 +113,13 @@ export const FoodModelViewer3D: React.FC<FoodModelViewer3DProps> = ({
     controls.addEventListener('end', onControlEnd);
 
     // 3. Studio 3-Point Lighting + Grounded Pedestal Shadow
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff5e6, 1.8);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xfff0d4, 0.45);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff5e6, 1.15);
     keyLight.position.set(3, 5, 3);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 1024;
@@ -120,7 +127,7 @@ export const FoodModelViewer3D: React.FC<FoodModelViewer3DProps> = ({
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.7);
+    const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.4);
     fillLight.position.set(-4, 2, -2);
     scene.add(fillLight);
 
@@ -162,6 +169,12 @@ export const FoodModelViewer3D: React.FC<FoodModelViewer3DProps> = ({
           if (isDisposed) return;
           const model = gltf.scene;
 
+          if (rotationX || rotationZ) {
+            model.rotation.x = rotationX;
+            model.rotation.z = rotationZ;
+            model.updateMatrixWorld(true);
+          }
+
           // Auto-center and normalize scale so every dish fits Lenskart-style framing
           const box = new THREE.Box3().setFromObject(model);
           const size = box.getSize(new THREE.Vector3());
@@ -179,8 +192,38 @@ export const FoodModelViewer3D: React.FC<FoodModelViewer3DProps> = ({
 
           model.traverse((child) => {
             if ((child as THREE.Mesh).isMesh) {
-              child.castShadow = true;
-              child.receiveShadow = true;
+              const mesh = child as THREE.Mesh;
+              mesh.castShadow = true;
+              mesh.receiveShadow = true;
+              if (mesh.geometry?.attributes?.color) {
+                const colorAttr = mesh.geometry.attributes.color;
+                const tmpColor = new THREE.Color();
+                const hsl = { h: 0, s: 0, l: 0 };
+                for (let i = 0; i < colorAttr.count; i++) {
+                  tmpColor.fromBufferAttribute(colorAttr, i);
+                  tmpColor.getHSL(hsl);
+                  tmpColor.setHSL(
+                    hsl.h,
+                    Math.min(1, hsl.s * 1.35),
+                    Math.max(0, Math.min(1, hsl.l * 0.88))
+                  );
+                  colorAttr.setXYZ(i, tmpColor.r, tmpColor.g, tmpColor.b);
+                }
+                colorAttr.needsUpdate = true;
+
+                const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+                mats.forEach((mat) => {
+                  if (mat && 'vertexColors' in mat) {
+                    const stdMat = mat as THREE.MeshStandardMaterial;
+                    stdMat.vertexColors = true;
+                    stdMat.color.setHex(0xffffff);
+                    stdMat.roughness = 0.85;
+                    stdMat.metalness = 0.0;
+                    stdMat.envMapIntensity = 0.35;
+                    stdMat.needsUpdate = true;
+                  }
+                });
+              }
             }
           });
 
@@ -231,7 +274,7 @@ export const FoodModelViewer3D: React.FC<FoodModelViewer3DProps> = ({
       envTexture.dispose();
       renderer.dispose();
     };
-  }, [modelUrl]);
+  }, [modelUrl, rotationX, rotationZ]);
 
   // Toggle Zoom via camera distance
   const handleToggleZoom = (e: React.MouseEvent) => {

@@ -22,6 +22,8 @@ export interface FoodModel3DMeta {
   proceduralType: ProceduralDishType;
   scale?: number;
   cameraDistance?: number;
+  rotationX?: number;
+  rotationZ?: number;
 }
 
 /**
@@ -85,10 +87,14 @@ const GLB_MODELS = {
   butterChicken: 'models/food/butter_chicken.glb',
   curry: 'models/food/curry.glb',
   biryani: 'models/food/biryani_rice.glb',
+  chickenBiryani01: 'models/food_test/chicken_biryani_01.glb',
+  vegetableBiryani01: 'models/food_test/vegetable_biryani_01.glb',
+  masalaDosa01: 'models/food_test/masala_dosa_01.glb',
+  masalaDosa02: 'models/food_test/masala_dosa_02.glb',
   kebab: 'models/food/tandoori_kebab.glb',
   pakora: 'models/food/takoyaki_pakora.glb',
   dumplings: 'models/food/dumplings_starters.glb',
-  burger: 'models/food/burger.glb',
+  burger: 'models/food_test/burger_01.glb',
   parfait: 'models/food/dessert_parfait.glb',
   icecream: 'models/food/icecream.glb',
   cupcake: 'models/food/cupcake.glb',
@@ -98,11 +104,11 @@ const GLB_MODELS = {
 const SPECIFIC_ITEM_MODELS: Record<string, FoodModel3DMeta> = {
   'item-1': { modelUrl: GLB_MODELS.butterChicken, title: 'Butter Chicken 360°', proceduralType: 'curry' },
   'item-2': { modelUrl: GLB_MODELS.kebab, title: 'Paneer Tikka 360°', proceduralType: 'kebab' },
-  'item-3': { modelUrl: GLB_MODELS.biryani, title: 'Veg Dum Biryani 360°', proceduralType: 'biryani' },
-  'item-4': { modelUrl: GLB_MODELS.dish, title: 'Crispy Masala Dosa 360°', proceduralType: 'crispy' },
+  'item-3': { modelUrl: GLB_MODELS.vegetableBiryani01, title: 'Veg Dum Biryani 360°', proceduralType: 'biryani' },
+  'item-4': { modelUrl: GLB_MODELS.masalaDosa01, title: 'Crispy Masala Dosa 360°', proceduralType: 'crispy' },
   'item-5': { modelUrl: GLB_MODELS.parfait, title: 'Cold Coffee Frappé 360°', proceduralType: 'coffee' },
   'item-6': { modelUrl: GLB_MODELS.dish, title: 'Garlic Butter Naan 360°', proceduralType: 'kebab' },
-  'item-7': { modelUrl: GLB_MODELS.biryani, title: 'Chicken Dum Biryani 360°', proceduralType: 'biryani' },
+  'item-7': { modelUrl: GLB_MODELS.chickenBiryani01, title: 'Chicken Dum Biryani 360°', proceduralType: 'biryani' },
   'item-8': { modelUrl: GLB_MODELS.pakora, title: 'Crispy Baby Corn Fry 360°', proceduralType: 'crispy' },
   'item-9': { modelUrl: GLB_MODELS.parfait, title: 'Royal Mango Lassi 360°', proceduralType: 'coffee' },
   'item-10': { modelUrl: GLB_MODELS.icecream, title: 'Gulab Jamun with Ice Cream 360°', proceduralType: 'dessert' },
@@ -118,7 +124,7 @@ const SPECIFIC_ITEM_MODELS: Record<string, FoodModel3DMeta> = {
   'item-20': { modelUrl: GLB_MODELS.pakora, title: 'Gobi Manchurian Dry 360°', proceduralType: 'crispy' },
   'item-21': { modelUrl: GLB_MODELS.kebab, title: 'Royal Chicken 65 360°', proceduralType: 'kebab' },
   'item-22': { modelUrl: GLB_MODELS.pakora, title: 'Crispy French Fries 360°', proceduralType: 'crispy' },
-  'item-23': { modelUrl: GLB_MODELS.dish, title: 'Plain Ghee Roast Dosa 360°', proceduralType: 'crispy' },
+  'item-23': { modelUrl: GLB_MODELS.masalaDosa01, title: 'Plain Ghee Roast Dosa 360°', proceduralType: 'crispy' },
   'item-24': { modelUrl: GLB_MODELS.curry, title: 'Paneer Butter Masala 360°', proceduralType: 'curry' },
   'item-25': { modelUrl: GLB_MODELS.curry, title: 'Dal Makhani Slow-Simmered 360°', proceduralType: 'curry' },
   'item-26': { modelUrl: GLB_MODELS.curry, title: 'Kadai Chicken Gravy 360°', proceduralType: 'curry' },
@@ -149,8 +155,8 @@ const SPECIFIC_ITEM_MODELS: Record<string, FoodModel3DMeta> = {
   'item-51': { modelUrl: GLB_MODELS.curry, title: 'Yellow Dal Tadka 360°', proceduralType: 'curry' },
   'item-52': { modelUrl: GLB_MODELS.curry, title: 'Chettinad Pepper Chicken 360°', proceduralType: 'curry' },
   'item-53': { modelUrl: GLB_MODELS.curry, title: 'Malai Kofta Royale 360°', proceduralType: 'curry' },
-  'item-54': { modelUrl: GLB_MODELS.dish, title: 'Crispy Onion Rava Dosa 360°', proceduralType: 'crispy' },
-  'item-55': { modelUrl: GLB_MODELS.dish, title: 'Mysore Masala Dosa 360°', proceduralType: 'crispy' },
+  'item-54': { modelUrl: GLB_MODELS.masalaDosa02, title: 'Crispy Onion Rava Dosa 360°', proceduralType: 'crispy' },
+  'item-55': { modelUrl: GLB_MODELS.masalaDosa02, title: 'Mysore Masala Dosa 360°', proceduralType: 'crispy' },
   'item-56': { modelUrl: GLB_MODELS.dish, title: 'Hot Fluffy Poori Masala 360°', proceduralType: 'platter' },
   'item-57': { modelUrl: GLB_MODELS.biryani, title: 'Wok Veg Fried Rice 360°', proceduralType: 'biryani' },
   'item-58': { modelUrl: GLB_MODELS.biryani, title: 'Chicken Hakka Noodles 360°', proceduralType: 'biryani' },
@@ -201,6 +207,9 @@ export const getFoodModel3D = (
 
   if (nameLower.includes('burger') || nameLower.includes('sandwich')) {
     return { modelUrl: GLB_MODELS.burger, title: `${itemName} 360°`, proceduralType: 'burger' };
+  }
+  if (nameLower.includes('dosa')) {
+    return { modelUrl: GLB_MODELS.masalaDosa01, title: `${itemName} 360°`, proceduralType: 'crispy' };
   }
   if (nameLower.includes('butter chicken')) {
     return { modelUrl: GLB_MODELS.butterChicken, title: `${itemName} 360°`, proceduralType: 'curry' };
